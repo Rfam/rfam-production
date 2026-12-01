@@ -366,6 +366,7 @@ def upload_bulk_report(report, delete_all=False, existing=None):
                 files={"reports": ("reports.json", payload, "application/json")},
                 headers=get_header(),
                 data={"delete_all": "rfam"} if delete_all and number == 1 else {},
+                timeout=300,
             )
             response.raise_for_status()
         except requests.exceptions.HTTPError as e:

@@ -1,18 +1,3 @@
-svn_authors_current = ['nancyontiveros']
-
-svn_authors_other = ['apetrov',
-                     'evan',
-                     'ikalvari',
-                     'jgt',
-                     'joanna',
-                     'nawrocki',
-                     'rdf',
-                     'rfamprod',
-                     'ruthe',
-                     'sb30',
-                     'swb',
-                     'testuser']
-
 curator_orcids = {
     'Emma': '0000-0002-7894-8112',
     'Nancy': '0000-0001-8457-4455',

@@ -138,10 +138,11 @@ Adding `--dry-run` writes the files but skips uploading.
 | `--start REV` | newest SVN commit on APICURON | First revision to read |
 | `--end REV` | newest revision + 1 | Revision **after** the last one to read |
 | `--dry-run` | off | Write the files, do not upload |
+| `--skip-apicuron-dup-check` | off | Write all reports from SVN, without checking for duplicates on APICURON. Only with `--dry-run` |
 | `--rfamprod-orcid ORCID` | `0000-0001-8457-4455` (Nancy) | Curator for `rfamprod` commits without an ORCID; `''` for none |
 | `--upload-file FILE` | | Upload an existing report file instead of reading SVN |
 | `--log-file FILE` | `apicuron_upload_<date>_<time>.log` | Where to write the log |
-| `--delete-all` | off | **Deletes every rfam report on APICURON** before uploading, including the Google Sheet ones, and replaces them with the file. Only with `--upload-file`, so the file can be checked first (e.g. made with `--dry-run`). Do not use routinely |
+| `--delete-all` | off | **Deletes every rfam report on APICURON** before uploading, including the Google Sheet ones, and replaces them with the file. Only with `--upload-file`, so the file can be checked first; see [replacing everything](#replacing-every-report-on-apicuron). Do not use routinely |
 
 ### Run the script
 
@@ -321,6 +322,31 @@ python3 $SCRIPT --upload-file my_reports.json
 
 Do not upload the `invalid_orcid_` or `others_` files.
 
+### Replacing every report on APICURON
+
+Only do this when the team has agreed to it. `--delete-all` deletes **every**
+rfam report on APICURON, including the Google Sheet ones, and puts back only
+what is in the file.
+
+1. Write the full file. Leave out `--start` so the whole SVN history is read:
+
+   ```bash
+   python3 $SCRIPT --svn $SVN --dry-run --skip-apicuron-dup-check
+   ```
+
+   A plain `--dry-run` is **not** enough, even with `--start 1`: it leaves out
+   every report APICURON already has, so uploading it with `--delete-all` would
+   lose them.
+
+2. Check `bulk_report_svn_<date>.json`. To keep the Google Sheet reports, add
+   them to it.
+
+3. Replace everything with that file:
+
+   ```bash
+   python3 $SCRIPT --upload-file bulk_report_svn_<date>.json --delete-all
+   ```
+
 ## Notes on existing APICURON data
 
 - Reports uploaded in **2023** have times 1 hour too early: UK time was sent
@@ -368,7 +394,7 @@ The tests can be run anywhere, at any time:
 | `TestSnapshot` | the full content of the three output files (see below) |
 | `TestUpload` | batching by size, `--delete-all` on the first batch only, rerun after a failed batch |
 | `TestExistingReports` | downloading the existing reports, stopping on an incomplete download |
-| `TestCommandLine` | argument checks (e.g. `--delete-all` needs `--upload-file`) |
+| `TestCommandLine` | argument checks (e.g. `--delete-all` needs `--upload-file`, `--skip-apicuron-dup-check` needs `--dry-run`) |
 | `TestMain` | exit codes 0, 1 and 2 |
 | `TestLogging` | the log file |
 

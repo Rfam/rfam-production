@@ -5,6 +5,7 @@ Run from the repository root:
     python3 -m unittest scripts.apicuron.tests.test_bulk_upload -v
 """
 
+import datetime
 import json
 import logging
 import os
@@ -470,6 +471,14 @@ class TestCommandLine(unittest.TestCase):
                 self.parse(*argv)
         self.assertTrue(self.parse("--upload-file", "r.json", "--delete-all").delete_all)
 
+    def test_skip_apicuron_dup_check_only_for_svn_dry_run(self):
+        for argv in (("--svn", "/svn", "--skip-apicuron-dup-check"),
+                     ("--upload-file", "r.json", "--dry-run", "--skip-apicuron-dup-check")):
+            with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+                self.parse(*argv)
+        self.assertTrue(self.parse("--svn", "/svn", "--dry-run", "--skip-apicuron-dup-check")
+                        .skip_apicuron_dup_check)
+
     def test_start_batch_removed(self):
         with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
             self.parse("--svn", "/svn", "--start-batch", "2")
@@ -478,14 +487,15 @@ class TestCommandLine(unittest.TestCase):
 class TestMain(InTempDir):
     """Exit codes: 0 fine, 1 failure, 2 ORCIDs need a correction."""
 
-    def run_main(self, revisions):
+    def run_main(self, revisions, argv=("--start", "1", "--end", "3", "--dry-run"),
+                 existing=lambda: []):
         root = logging.getLogger()
         old_handlers = root.handlers[:]
         root.handlers = []
-        argv = ["bulk_upload.py", "--svn", "/svn", "--start", "1", "--end", "3", "--dry-run"]
+        argv = ["bulk_upload.py", "--svn", "/svn"] + list(argv)
         try:
             with mock.patch.object(sys, "argv", argv), \
-                 mock.patch.object(bu, "get_existing_reports", lambda: []), \
+                 mock.patch.object(bu, "get_existing_reports", existing), \
                  mock.patch.object(bu, "get_revisions", lambda start, end, svn: revisions), \
                  mock.patch.object(bu.conf, "orcid_corrections", {}), \
                  mock.patch("requests.post", side_effect=AssertionError("upload attempted")), \
@@ -507,6 +517,26 @@ class TestMain(InTempDir):
         self.assertEqual(self.run_main(bad), 2)
         with mock.patch.object(bu, "get_family", side_effect=RuntimeError("boom")):
             self.assertEqual(self.run_main(good), 1)
+
+    def test_skip_apicuron_dup_check_writes_every_report(self):
+        revisions = [revision(1, "apetrov", "2026-11-12T09:00:00.1Z", "CI:x"),
+                     revision(2, "apetrov", "2026-11-12T10:00:00.1Z", "CI:y")]
+
+        def written():
+            with open("bulk_report_svn_%s.json" % datetime.date.today()) as f:
+                return json.load(f)["reports"]
+
+        self.assertEqual(self.run_main(revisions), 0)
+        first = written()[0]
+        # A normal dry run leaves out what APICURON already has, even with --start 1.
+        self.assertEqual(self.run_main(revisions, existing=lambda: [first]), 0)
+        self.assertEqual(len(written()), 1)
+
+        def contacted():
+            raise AssertionError("APICURON contacted")
+        argv = ("--end", "3", "--dry-run", "--skip-apicuron-dup-check")
+        self.assertEqual(self.run_main(revisions, argv, existing=contacted), 0)
+        self.assertEqual(len(written()), 2)
 
 
 class TestLogging(InTempDir):

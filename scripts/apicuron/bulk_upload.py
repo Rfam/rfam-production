@@ -407,6 +407,11 @@ def parse_args():
         "--dry-run", action="store_true", help="write the reports, do not upload"
     )
     parser.add_argument(
+        "--skip-apicuron-dup-check", action="store_true",
+        help="write all reports from svn, without checking for duplicates on APICURON "
+             "(only with --dry-run)",
+    )
+    parser.add_argument(
         "--delete-all", action="store_true",
         help="delete all rfam reports on APICURON first (only with --upload-file)",
     )
@@ -419,7 +424,13 @@ def parse_args():
         parser.error("give --svn, or --upload-file")
     if args.delete_all and not args.upload_file:
         parser.error("--delete-all needs --upload-file: it replaces every rfam report "
-                     "on APICURON with that file, so check the file first (e.g. from --dry-run)")
+                     "on APICURON with that file; write it with --dry-run "
+                     "--skip-apicuron-dup-check and check it first")
+    # Without the APICURON check nothing stops duplicates, so only write the file
+    # (--dry-run); it is for --upload-file ... --delete-all. With --upload-file
+    # no svn is read, so the flag would do nothing.
+    if args.skip_apicuron_dup_check and not (args.dry_run and args.svn and not args.upload_file):
+        parser.error("--skip-apicuron-dup-check only works with --svn and --dry-run")
     return args
 
 
@@ -443,8 +454,9 @@ def main():
     log_file = setup_logging(args.log_file)
     logging.info("Started: %s", " ".join(sys.argv))
     try:
-        # Nothing to skip when everything is replaced.
-        existing = None if args.delete_all else get_existing_reports()
+        # Nothing to skip when everything is replaced, or when asked not to check.
+        skip_check = args.delete_all or args.skip_apicuron_dup_check
+        existing = None if skip_check else get_existing_reports()
         warnings = 0
         if args.upload_file:
             report = args.upload_file

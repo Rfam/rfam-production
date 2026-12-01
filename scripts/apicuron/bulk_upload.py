@@ -408,7 +408,7 @@ def parse_args():
     )
     parser.add_argument(
         "--delete-all", action="store_true",
-        help="delete all rfam reports on APICURON first",
+        help="delete all rfam reports on APICURON first (only with --upload-file)",
     )
     parser.add_argument(
         "--log-file",
@@ -417,8 +417,9 @@ def parse_args():
     args = parser.parse_args()
     if not args.upload_file and not args.svn:
         parser.error("give --svn, or --upload-file")
-    if args.delete_all and not (args.start or args.upload_file):
-        parser.error("--delete-all needs --start (otherwise older reports are lost)")
+    if args.delete_all and not args.upload_file:
+        parser.error("--delete-all needs --upload-file: it replaces every rfam report "
+                     "on APICURON with that file, so check the file first (e.g. from --dry-run)")
     return args
 
 

@@ -141,7 +141,7 @@ Adding `--dry-run` writes the files but skips uploading.
 | `--rfamprod-orcid ORCID` | `0000-0001-8457-4455` (Nancy) | Curator for `rfamprod` commits without an ORCID; `''` for none |
 | `--upload-file FILE` | | Upload an existing report file instead of reading SVN |
 | `--log-file FILE` | `apicuron_upload_<date>_<time>.log` | Where to write the log |
-| `--delete-all` | off | **Deletes every rfam report on APICURON** before uploading, including the Google Sheet ones. Needs `--start` or `--upload-file`. Do not use routinely |
+| `--delete-all` | off | **Deletes every rfam report on APICURON** before uploading, including the Google Sheet ones, and replaces them with the file. Only with `--upload-file`, so the file can be checked first (e.g. made with `--dry-run`). Do not use routinely |
 
 ### Run the script
 
@@ -368,7 +368,7 @@ The tests can be run anywhere, at any time:
 | `TestSnapshot` | the full content of the three output files (see below) |
 | `TestUpload` | batching by size, `--delete-all` on the first batch only, rerun after a failed batch |
 | `TestExistingReports` | downloading the existing reports, stopping on an incomplete download |
-| `TestCommandLine` | argument checks (e.g. `--delete-all` needs `--start`) |
+| `TestCommandLine` | argument checks (e.g. `--delete-all` needs `--upload-file`) |
 | `TestMain` | exit codes 0, 1 and 2 |
 | `TestLogging` | the log file |
 

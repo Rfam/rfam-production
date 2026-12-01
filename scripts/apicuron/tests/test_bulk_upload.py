@@ -463,10 +463,12 @@ class TestCommandLine(unittest.TestCase):
         with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
             self.parse()
 
-    def test_delete_all_needs_start(self):
-        with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
-            self.parse("--svn", "/svn", "--delete-all")
-        self.assertTrue(self.parse("--svn", "/svn", "--delete-all", "--start", "5").delete_all)
+    def test_delete_all_needs_upload_file(self):
+        for argv in (("--svn", "/svn", "--delete-all"),
+                     ("--svn", "/svn", "--delete-all", "--start", "5")):
+            with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+                self.parse(*argv)
+        self.assertTrue(self.parse("--upload-file", "r.json", "--delete-all").delete_all)
 
     def test_start_batch_removed(self):
         with mock.patch("sys.stderr"), self.assertRaises(SystemExit):

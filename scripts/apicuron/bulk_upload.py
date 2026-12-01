@@ -93,14 +93,17 @@ def get_family(output):
     return ""
 
 
-def get_term(output):
-    """Return the activity term for a commit message, e.g. 'create_family', or ''."""
+CHECKIN_KEYWORD = re.compile(r"\s*([A-Z]+):")
 
-    activity_term = ""
-    for ci_term, apicuron_term in conf.checkin_terms.items():
-        if ci_term in output:
-            activity_term = apicuron_term
-    return activity_term
+
+def get_term(output):
+    """Return the activity term for a commit message, e.g. 'create_family', or ''.
+
+    Only the leading keyword counts, so NEWMOV: (a move) is not NEW:.
+    """
+
+    match = CHECKIN_KEYWORD.match(output)
+    return conf.checkin_terms.get(match.group(1), "") if match else ""
 
 
 ORCID_PATTERN = re.compile(r"(?<![\w-])(\d{4}-\d{4}-\d{4}-\d{3}[\dX])(?![\w-])", re.I)

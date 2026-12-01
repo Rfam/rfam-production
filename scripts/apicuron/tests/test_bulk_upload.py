@@ -112,6 +112,23 @@ class TestParsing(unittest.TestCase):
                          "https://rfam.org/family/RF02540")
         self.assertEqual(bu.get_family("/trunk/FamiliesPending/x"), "")
 
+    def test_term_from_leading_keyword_only(self):
+        for message, term in [
+            ("CI:Rescan for Rfam 15.0", "update_family"),
+            ("NEW:mir-9418 deposited", "create_family"),
+            ("KILL:duplicate of RF00001", "delete_family"),
+            ("CLCI:add member", "update_clan"),
+            ("CLKILL:merged", "delete_clan"),
+            ("NEWMOV:Moving from pending to main repository.", ""),
+            ("CLNEWMOV:Automatically adding accession.", ""),
+            ("CLNEW:mir-19 deposited", ""),
+            ("MOV:rename", ""),
+            ("CI:SVNADMINBYPASS:Add CL line", "update_family"),
+            ("MEMB:add RF00001 to clan", ""),
+            ("=====\nfamily [RF00031] deposited\nRfam 3.0 rebuild, KILL CI", ""),
+        ]:
+            self.assertEqual(bu.get_term(message), term, message)
+
     def test_svn_url(self):
         self.assertEqual(bu.svn_url("/a/repo"), "file:///a/repo")
         self.assertEqual(bu.svn_url("https://svn/repo"), "https://svn/repo")
@@ -373,7 +390,7 @@ class TestUpload(InTempDir):
         self.sent = []
 
     def post(self, fail_at=None):
-        def fake_post(url, files, headers, data):
+        def fake_post(url, files, headers, data, timeout):
             batch = json.loads(files["reports"][1])["reports"]
             if len(self.calls) + 1 == fail_at:
                 self.calls.append(data)

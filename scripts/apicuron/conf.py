@@ -2,7 +2,7 @@ svn_authors_current = ['nancyontiveros']
 
 svn_authors_other = ['apetrov',
                      'evan',
-                     'ikalveri',
+                     'ikalvari',
                      'jgt',
                      'joanna',
                      'nawrocki',
@@ -27,7 +27,10 @@ curator_orcids = {
     'nawrocki': '0000-0002-2497-3427',
     'pmadrigal': '0000-0003-1959-8199',
     'thoang': '0009-0008-6911-9903',
-    'ksong': '0009-0000-9708-9918'
+    'ksong': '0009-0000-9708-9918',
+    'joanna': '0000-0003-2678-2824',
+    'ruthe': '0000-0001-6152-1369',
+    'evan': '0000-0002-5431-190X',
 }
 
 # Shared account; its commits don't say who curated.

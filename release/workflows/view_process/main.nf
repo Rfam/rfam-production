@@ -18,7 +18,7 @@ process FETCH_UUIDS {
 
 process VIEW_PROCESS {
   tag { "$acc" }
-  memory { ["RF00002", "RF00005", "RF00177", "RF02542"].contains(acc) ? "10GB" : "20GB" }
+  memory { ["RF00002", "RF00005", "RF00177", "RF02542"].contains(acc) ? "20GB" : "10GB" }
   maxForks 1 // 20 Lower concurrency to reduce the likelihood of db deadlocks
   errorStrategy 'ignore'
 

@@ -6,12 +6,14 @@ process FETCH_UUIDS {
   file('family_info')
 
   """
-  mysql -s \
+  # Password via env var so it does not appear in the process list (ps)
+  export MYSQL_PWD='${params.db.password}'
+  # -sN: tab-separated output without the column-name header row
+  mysql -sN \
     --host=${params.db.host} \
     --port=${params.db.port} \
     --user=${params.db.user} \
     --database=${params.db.name} \
-    --password=${params.db.password} \
   <<< "select rfam_acc, uuid from _post_process where status='PEND'" > family_info
   """
 }

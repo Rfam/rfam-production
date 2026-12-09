@@ -27,9 +27,33 @@ process VIEW_PROCESS {
   input:
   tuple val(acc), val(uuid)
 
+  output:
+  val(acc)
+
   """
   # rfam-family-pipeline repo must be cloned and installed
   rfam_family_view.pl -id $uuid -f $acc family
+  """
+}
+
+// Runs once after all VIEW_PROCESS tasks finish (including ignored failures)
+// and fails the pipeline if any family was left in RUN or FAIL state.
+process CHECK_STATUS {
+  input:
+  val(_done)
+
+  """
+  export MYSQL_PWD='${params.db.password}'
+  n=\$(mysql -sN \
+    --host=${params.db.host} \
+    --port=${params.db.port} \
+    --user=${params.db.user} \
+    --database=${params.db.name} \
+  <<< "select count(*) from _post_process where status in ('RUN','FAIL')")
+  if [ "\$n" -ne 0 ]; then
+    echo "\$n families left in RUN/FAIL state in _post_process" >&2
+    exit 1
+  fi
   """
 }
 
@@ -37,5 +61,8 @@ workflow RUN_VIEW_PROCESS {
   main:
     FETCH_UUIDS(true) \
     | splitCsv(sep: "\t") \
-    | VIEW_PROCESS
+    | VIEW_PROCESS \
+    | collect \
+    | ifEmpty([]) \
+    | CHECK_STATUS
 }

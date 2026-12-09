@@ -21,9 +21,10 @@ process FETCH_UUIDS {
 
 process VIEW_PROCESS {
   tag { "$acc" }
-  memory { ["RF00002", "RF00005", "RF00177", "RF02542"].contains(acc) ? "20GB" : "10GB" }
+  memory { (["RF00002", "RF00005", "RF00177", "RF02542"].contains(acc) ? 20.GB : 10.GB) * task.attempt }
   maxForks 1 // 20 Lower concurrency to reduce the likelihood of db deadlocks
-  errorStrategy 'ignore'
+  errorStrategy { task.exitStatus in ((130..145) + 104 + (175..177)) && task.attempt <= 3 ? 'retry' : 'ignore' }
+  maxRetries 3
 
   input:
   tuple val(acc), val(uuid)

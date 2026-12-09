@@ -3,8 +3,9 @@ process FETCH_UUIDS {
   val(_flag)
 
   output:
-  file('family_info')
+  path('family_info')
 
+  script:
   """
   # Password via env var so it does not appear in the process list (ps)
   export MYSQL_PWD='${params.db.password}'
@@ -30,6 +31,7 @@ process VIEW_PROCESS {
   output:
   val(acc)
 
+  script:
   """
   # rfam-family-pipeline repo must be cloned and installed
   rfam_family_view.pl -id $uuid -f $acc family
@@ -42,6 +44,7 @@ process CHECK_STATUS {
   input:
   val(_done)
 
+  script:
   """
   export MYSQL_PWD='${params.db.password}'
   n=\$(mysql -sN \

@@ -1,6 +1,6 @@
 process BUILD_ALIGNMENT {
   tag { "$acc" }
-  maxForks 50
+  maxForks 30
   // rfmake.pl submits cmalign as its own SLURM job (--time=48:00:00) and waits
   // for it, so this task must outlive that job; memory is for rfmake itself
   // (fetching hit sequences, handling the alignment). Largest families by num_full.

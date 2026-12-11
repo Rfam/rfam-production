@@ -1,7 +1,7 @@
 process GENERATE {
   memory { (acc == "RF00005" ? 20.GB : 2560.MB) * task.attempt }
   tag "${acc}"
-  maxForks 50
+  maxForks 30
   // 130-145 = killed (OOM/time limit): retry with more memory, otherwise stop as before
   errorStrategy { task.exitStatus in (130..145) && task.attempt <= 2 ? 'retry' : 'finish' }
   maxRetries 2

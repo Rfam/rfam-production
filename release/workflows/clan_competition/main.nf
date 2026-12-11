@@ -47,7 +47,7 @@ process run_clan_competition {
 
     script:
     """
-    python ${params.rfamprod}/scripts/processing/clan_competition.py --input . --full
+    python ${params.rfamprod}/scripts/processing/clan_competition.py --input . --full -r
     """
 }
 

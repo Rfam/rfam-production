@@ -11,6 +11,9 @@
 //   - singularity enabled for the R2DT process, e.g. in local.config:
 //       singularity { enabled = true; autoMounts = true; cacheDir = "$launchDir/singularity" }
 //     (processes without a container directive keep running on the host)
+//   - RFAM_CONFIG exported in the launching job (rfam-family-pipeline config):
+//     the SVN location (svnRepos + svnFamilies) and R-scape (binLocation) are
+//     read from it, as the view process does
 //   - the type value must exist in the secondary_structure_image.type ENUM
 //     before loading; LOAD_R2DT checks this and fails otherwise
 //
@@ -19,8 +22,6 @@
 //   params.r2dt.type        type stored in secondary_structure_image (default 'r2dt')
 //   params.r2dt.load        write to the DB (default true); false = stop after drawing
 //   params.r2dt.container   R2DT image (pin a version tag for reproducible releases)
-//   params.r2dt.rscape      R-scape binary
-//   params.r2dt.svn         SVN Families URL
 //   params.r2dt.max_forks   concurrent R-scape / R2DT tasks
 
 process R2DT_FAMILIES {
@@ -58,11 +59,24 @@ process RSCAPE {
   """
   set -euo pipefail
 
+  # SVN location and R-scape binary come from the Rfam config (\$RFAM_CONFIG,
+  # overridden by rfam_local.conf next to it), like the view process
+  : "\${RFAM_CONFIG:?RFAM_CONFIG must be set}"
+  conf() {
+    local local_conf="\$(dirname "\$RFAM_CONFIG")/rfam_local.conf" v=""
+    [ -f "\$local_conf" ] && v=\$(awk -v k="\$1" '\$1==k {print \$2; exit}' "\$local_conf")
+    [ -n "\$v" ] || v=\$(awk -v k="\$1" '\$1==k {print \$2; exit}' "\$RFAM_CONFIG")
+    [ -n "\$v" ] || { echo "ERROR: \$1 not found in \$RFAM_CONFIG" >&2; exit 1; }
+    echo "\$v"
+  }
+  svn_families="\$(conf svnRepos)"; svn_families="\${svn_families%/}/\$(conf svnFamilies)"
+  rscape_bin="\$(conf binLocation)"; rscape_bin="\${rscape_bin%/}/R-scape"
+
   # Same preparation and flags as the view process (SecondaryStructure.pm makeRscape)
-  svn cat ${params.r2dt?.svn ?: 'file:///nfs/production/agb/rfam/SVN_REPOSITORY/data_repos/trunk/Families'}/${acc}/SEED | grep -v '^#=GF' > ${acc}.sto
+  svn cat "\$svn_families/${acc}/SEED" | grep -v '^#=GF' > ${acc}.sto
   mkdir rscape
   rc=0
-  ${params.r2dt?.rscape ?: '/hps/software/users/agb/rfam/bin/R-scape'} --outdir rscape --informat stockholm -s --Rfam --cacofold ${acc}.sto > rscape.log 2>&1 || rc=\$?
+  "\$rscape_bin" --outdir rscape --informat stockholm -s --Rfam --cacofold ${acc}.sto > rscape.log 2>&1 || rc=\$?
 
   # Keep the R2R Stockholm of the curated SEED structure (not the CaCoFold one).
   # It is missing when the SEED has no base pairs: the family is skipped.

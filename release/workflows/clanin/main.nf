@@ -13,12 +13,14 @@ process BUILD {
   cleanup() { rm -f "\$tmp"; }
   trap cleanup EXIT
 
-  mysql -s \
+  # Password via env var so it does not appear in the process list (ps)
+  export MYSQL_PWD='${params.db.password}'
+  # -sNr: tab-separated, no column-name header, raw (real tabs, not "\\t")
+  mysql -sNr \
     --host=${params.db.host} \
     --port=${params.db.port} \
     --user=${params.db.user} \
     --database=${params.db.name} \
-    --password=${params.db.password} \
     < "${query}" > "\$tmp"
 
   # verify output is not empty

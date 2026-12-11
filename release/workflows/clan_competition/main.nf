@@ -31,7 +31,7 @@ process sort_clan_files {
     # recommended fix:
     for file in CL*.txt; do 
         base=\$(basename \$file .txt)
-        sort -k2 -t \$'\t' \$file > \${base}_s.txt
+        LC_ALL=C sort -k2,2 -t \$'\t' \$file > \${base}_s.txt
     done
     """
 }
@@ -47,7 +47,7 @@ process run_clan_competition {
 
     script:
     """
-    python ${params.rfamprod}/scripts/processing/clan_competition.py --input ${params.release}/clan_competition/sorted --full
+    python ${params.rfamprod}/scripts/processing/clan_competition.py --input . --full
     """
 }
 

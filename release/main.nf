@@ -39,8 +39,10 @@ include { text_search } from './workflows/update_text_search_dev'
 
 workflow {
   main:
-    RUN_VIEW_PROCESS()
-    
+    //RUN_VIEW_PROCESS()
+    GENERATE_CLANIN | set { clanin }
+    clan_competition(Channel.of('start'))
+
     //FETCH_FAMILIES | set { family_file }
     //family_file | splitText | map { it.trim() } | set { families }
 
@@ -63,9 +65,6 @@ workflow {
     //GENERATE_FULL_REGION | set { full_region }
     //GENERATE_RFAM2GO | set { rfam2go }
 
-    // GENERATE_CLANIN | set { clanin }
-    
-    //clan_competition(Channel.of('start'))
     //update_stockholm_s3(Channel.of(true))
 
     //UPLOAD_ENA_MAPPING()

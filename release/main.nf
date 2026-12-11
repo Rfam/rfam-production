@@ -37,11 +37,15 @@ include { stage_rfam_live } from './workflows/stage_rfam_live'
 // finally (must be run last)
 include { text_search } from './workflows/update_text_search_dev'
 
+// R2DT diagrams with R-scape covariation, stored in secondary_structure_image
+include { GENERATE_R2DT } from './workflows/r2dt'
+
 workflow {
   main:
     //RUN_VIEW_PROCESS()
     GENERATE_CLANIN | set { clanin }
     clan_competition(Channel.of('start'))
+    //GENERATE_R2DT()
 
     //FETCH_FAMILIES | set { family_file }
     //family_file | splitText | map { it.trim() } | set { families }

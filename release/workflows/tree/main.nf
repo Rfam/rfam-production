@@ -1,13 +1,17 @@
 process GENERATE {
-  memory { acc == "RF00005" ? "20GB" : "2.5GB" }
+  memory { (acc == "RF00005" ? 20.GB : 2560.MB) * task.attempt }
   tag "${acc}"
   maxForks 50
+  // 130-145 = killed (OOM/time limit): retry with more memory, otherwise stop as before
+  errorStrategy { task.exitStatus in (130..145) && task.attempt <= 2 ? 'retry' : 'finish' }
+  maxRetries 2
+  publishDir "${params.release}/seed_tree", mode: "copy"
 
   input:
   val(acc)
 
   output:
-  val("${acc}.seed_tree")
+  path("${acc}.seed_tree")
 
   script:
   """

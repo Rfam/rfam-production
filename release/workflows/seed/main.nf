@@ -1,7 +1,10 @@
 process GENERATE_SEED_FILE {
-  memory { acc == "RF00005" ? "20GB" : "2.5GB" }
+  memory { (acc == "RF00005" ? 20.GB : 2560.MB) * task.attempt }
   tag "${acc}"
   maxForks 50
+  // 130-145 = killed (OOM/time limit): retry with more memory, otherwise stop as before
+  errorStrategy { task.exitStatus in (130..145) && task.attempt <= 2 ? 'retry' : 'finish' }
+  maxRetries 2
 
   input:
   val(acc)
@@ -17,9 +20,12 @@ process GENERATE_SEED_FILE {
 }
 
 process MERGE_SEEDS {
+  publishDir "${params.release}", mode: "copy"
+
   input:
   //path("family*.seed")
-  path "*.seed"
+  // keep original names (RFxxxxx.seed); a "*.seed" pattern renames them 1.seed, 2.seed, ...
+  path(seeds)
 
   output:
   path("Rfam.seed.gz"), emit: seed_gz
@@ -29,7 +35,8 @@ process MERGE_SEEDS {
   #find . -name 'family*.seed' | xargs -I {} cat {} > Rfam.seed
   #find . -name '*.seed' | xargs -I {} cat {} > Rfam.seed
   # Exclude Rfam.seed from the find to prevent input=output error
-  find . -name '*.seed' -not -name 'Rfam.seed' | xargs -I {} cat {} > Rfam.seed
+  # sorted so Rfam.seed is in accession order
+  find . -name '*.seed' -not -name 'Rfam.seed' | sort | xargs -I {} cat {} > Rfam.seed
   gzip Rfam.seed
   """
 }

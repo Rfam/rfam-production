@@ -40,17 +40,17 @@ include { text_search } from './workflows/update_text_search_dev'
 workflow {
   main:
     //RUN_VIEW_PROCESS()
-    GENERATE_CLANIN | set { clanin }
-    clan_competition(Channel.of('start'))
+    //GENERATE_CLANIN | set { clanin }
+    //clan_competition(Channel.of('start'))
 
-    //FETCH_FAMILIES | set { family_file }
-    //family_file | splitText | map { it.trim() } | set { families }
+    FETCH_FAMILIES | set { family_file }
+    family_file | splitText | map { it.trim() } | set { families }
 
-    //families | GENERATE_TREE
-    //families | GENERATE_FULL_ALIGNMENTS
+    families | GENERATE_TREE
+    families | GENERATE_FULL_ALIGNMENTS
     // //families | GENERATE_SEED | set { seed_alignments }
     // //seed_alignments | GENERATE_CM
-    //families | GENERATE_SEED
+    families | GENERATE_SEED
 
     //GENERATE_SEED.out.seeds | GENERATE_CM
     //GENERATE_SEED.out.seeds | GENERATE_3D_SEED

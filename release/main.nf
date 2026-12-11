@@ -41,7 +41,7 @@ workflow {
   main:
     //RUN_VIEW_PROCESS()
     //GENERATE_CLANIN | set { clanin }
-    clan_competition(Channel.of('start'))
+    //clan_competition(Channel.of('start'))
 
     FETCH_FAMILIES | set { family_file }
     family_file | splitText | map { it.trim() } | set { families }

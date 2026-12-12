@@ -3,6 +3,9 @@
 nextflow.enable.dsl = 2
 nextflow.preview.output = true
 
+// Families whose full alignment failed in 15.2; set to '' to skip the backfill.
+params.backfill_family = 'RF00004,RF00005,RF00009,RF00012,RF00023,RF00028,RF00030,RF00100,RF00177,RF00547,RF01272,RF01582,RF01766,RF01959,RF01960,RF02041,RF02267,RF02462,RF02540,RF02541,RF02542,RF02543,RF02746,RF02862,RF04176,RF04474'
+
 // -- those uncommented below have been completed --
 include { FETCH_FAMILIES } from './workflows/fetch_families'
 
@@ -12,6 +15,7 @@ include { GENERATE_FASTA_FILES } from './workflows/fasta'
 include { GENERATE_CLANIN } from './workflows/clanin'
 include { GENERATE_CM } from './workflows/cm'
 include { GENERATE_FULL_ALIGNMENTS } from './workflows/full_alignments'
+include { GENERATE_FULL_ALIGNMENTS_BACKFILL } from './workflows/full_alignments_backfill'
 include { GENERATE_FULL_REGION } from './workflows/full_region'
 include { GENERATE_PDB } from './workflows/pdb'
 include { GENERATE_RFAM2GO } from './workflows/rfam2go'
@@ -43,14 +47,15 @@ workflow {
     //GENERATE_CLANIN | set { clanin }
     //clan_competition(Channel.of('start'))
 
-    FETCH_FAMILIES | set { family_file }
-    family_file | splitText | map { it.trim() } | set { families }
+    //FETCH_FAMILIES | set { family_file }
+    //family_file | splitText | map { it.trim() } | set { families }
 
-    families | GENERATE_TREE
-    families | GENERATE_FULL_ALIGNMENTS
+    //families | GENERATE_TREE
+    //families | GENERATE_FULL_ALIGNMENTS
+    if (params.backfill_family) { GENERATE_FULL_ALIGNMENTS_BACKFILL(params.backfill_family) }
     // //families | GENERATE_SEED | set { seed_alignments }
     // //seed_alignments | GENERATE_CM
-    families | GENERATE_SEED
+    //families | GENERATE_SEED
 
     //GENERATE_SEED.out.seeds | GENERATE_CM
     //GENERATE_SEED.out.seeds | GENERATE_3D_SEED

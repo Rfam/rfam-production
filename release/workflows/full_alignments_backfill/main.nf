@@ -80,11 +80,13 @@ process ALIGN_CHUNK {
   tag { "${acc}:${chunk.name}" }
   maxForks 2000
   cpus 4
-  memory { 8.GB * task.attempt }
+  memory { 8.GB * task.attempt**2 }
   time { 12.h * task.attempt }
   errorStrategy { task.attempt <= 2 ? 'retry' : 'ignore' }
   maxRetries 2
 
+  beforeScript { task.attempt > 1 ? "cmalign() { command cmalign --mxsize ${task.memory.toMega().intdiv(2*task.cpus)} \"\$@\"; }; export -f cmalign" : '' }
+  
   input:
   tuple val(acc), path(cm), path(chunk)
 

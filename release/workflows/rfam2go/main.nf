@@ -9,6 +9,8 @@ process BUILD {
 }
 
 process ADD_HEADER {
+  publishDir "${params.release}/rfam2go", mode: "copy"
+
   input:
   path("headerless")
 
@@ -16,10 +18,11 @@ process ADD_HEADER {
   path("rfam2go")
 
   script:
+  // params.release is the release directory; version and date live in params.release_info
   """
   cat <<EOS >rfam2go
-  !version date: ${params.release.date}
-  !description: A mapping of GO terms to Rfam release ${params.release.version}
+  !version date: ${params.release_info.date}
+  !description: A mapping of GO terms to Rfam release ${params.release_info.version}
   !external resource: https://rfam.org/
   !citation: Ontiveros-Palacios et al. (2025) Nucl. Acids Res. D1: D258–D267
   !contact: rfam-help@ebi.ac.uk
@@ -30,6 +33,8 @@ process ADD_HEADER {
 }
 
 process MD5 {
+  publishDir "${params.release}/rfam2go", mode: "copy"
+
   input:
   path(rfam2go)
 

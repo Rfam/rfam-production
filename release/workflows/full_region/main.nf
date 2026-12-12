@@ -1,4 +1,6 @@
 process BUILD {
+  publishDir "${params.release}", mode: "copy"
+
   input:
   path(query)
 
@@ -6,8 +8,9 @@ process BUILD {
   path("Rfam.full_region.gz")
 
   script:
+  // --quick streams rows instead of buffering the whole table in client memory
   """
-  mysql -s \
+  mysql -s --quick \
     --host=${params.db.host} \
     --port=${params.db.port} \
     --user=${params.db.user} \

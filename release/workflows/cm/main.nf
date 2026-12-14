@@ -1,6 +1,6 @@
 process BUILD {
   tag "${acc}"
-  maxForks 50
+  maxForks 30
   errorStrategy { task.exitStatus in 137..140 ? 'retry' : 'terminate' }
   maxRetries 3
   memory { 
@@ -23,15 +23,18 @@ process BUILD {
 }
 
 process MERGE_CMS {
+  publishDir "${params.release}", mode: "copy"
+
   input:
-  path('family*.cm')
+  // keep original names (RFxxxxx.cm) so they can be sorted by accession
+  path(cms)
 
   output:
   path('Rfam.cm.gz'), emit: cm_gz
 
   script:
   """
-  find . -name 'family*.cm' | xargs -I {} cat {} > Rfam.cm
+  find . -name '*.cm' -not -name 'Rfam.cm' | sort | xargs -I {} cat {} > Rfam.cm
   gzip Rfam.cm
   """
 }

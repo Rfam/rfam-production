@@ -24,6 +24,8 @@ process CHECK_3D_ANNOTATION {
 }
 
 process MERGE_3D {
+  publishDir "${params.release}", mode: "copy"
+
   input:
   //path("family*.seed")
   //path "*.seed"
@@ -46,7 +48,8 @@ process MERGE_3D {
   #gzip -f Rfam.3d.seed
 
   if [ -n "${seeds}" ]; then
-    cat ${seeds} > Rfam.3d.seed
+    # sorted so Rfam.3d.seed is in accession order
+    find . -name '*.seed' -not -name 'Rfam.3d.seed' | sort | xargs -I {} cat {} > Rfam.3d.seed
   else
     touch Rfam.3d.seed
   fi

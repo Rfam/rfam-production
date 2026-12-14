@@ -47,24 +47,24 @@ workflow {
     //GENERATE_CLANIN | set { clanin }
     //clan_competition(Channel.of('start'))
 
-    //FETCH_FAMILIES | set { family_file }
-    //family_file | splitText | map { it.trim() } | set { families }
+    FETCH_FAMILIES | set { family_file }
+    family_file | splitText | map { it.trim() } | set { families }
 
     //families | GENERATE_TREE
     //families | GENERATE_FULL_ALIGNMENTS
-    if (params.backfill_family) { GENERATE_FULL_ALIGNMENTS_BACKFILL(params.backfill_family) }
+    //if (params.backfill_family) { GENERATE_FULL_ALIGNMENTS_BACKFILL(params.backfill_family) }
     // //families | GENERATE_SEED | set { seed_alignments }
     // //seed_alignments | GENERATE_CM
-    //families | GENERATE_SEED
+    families | GENERATE_SEED
 
-    //GENERATE_SEED.out.seeds | GENERATE_CM
-    //GENERATE_SEED.out.seeds | GENERATE_3D_SEED
-    //GENERATE_SEED.out.seeds | GENERATE_FASTA_FILES
+    GENERATE_SEED.out.seeds | GENERATE_CM
+    GENERATE_SEED.out.seeds | GENERATE_3D_SEED
+    GENERATE_SEED.out.seeds | GENERATE_FASTA_FILES
     // Load CM and seed into database
-    //LOAD_CM_AND_SEED(
-    //  GENERATE_CM.out.cm_gzip,
-    //  GENERATE_SEED.out.seed_gz
-    //)
+    LOAD_CM_AND_SEED(
+      GENERATE_CM.out.cm_gzip,
+      GENERATE_SEED.out.seed_gz
+    )
 
     //GENERATE_PDB | set { pdb }
     //GENERATE_FULL_REGION | set { full_region }

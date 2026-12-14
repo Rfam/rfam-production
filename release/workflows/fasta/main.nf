@@ -4,7 +4,7 @@
 // GENERATE_FASTA.
 process FETCH_IDS {
   tag "${acc}"
-  maxForks 100
+  maxForks 30
 
   input:
   tuple val(acc), val(sql)
@@ -14,11 +14,11 @@ process FETCH_IDS {
 
   script:
   """
+  export MYSQL_PWD='${params.db.password}'
   mysql \
     --host='${params.db.host}' \
     --port='${params.db.port}' \
     --user='${params.db.user}' \
-    --password='${params.db.password}' \
     --database='${params.db.name}' \
     --skip-column-names <<< "$sql" > ${acc}.ids
   """
@@ -26,6 +26,7 @@ process FETCH_IDS {
 
 process GENERATE_FASTA {
   tag "${acc}"
+  publishDir "${params.release}/fasta_files", mode: "copy"
   //memory { params.fasta.largeFamilies.contains(acc) ? '10 GB' : '4 GB' }
   // Increase memory with each retry attempt
   memory { 
@@ -57,6 +58,8 @@ process GENERATE_FASTA {
 }
 
 process COMBINE_FASTA {
+  publishDir "${params.release}/fasta_files", mode: "copy"
+
   input:
   path(fastas)
   //path("*.fa.gz")  // or rename files in GENERATE_FASTA to match pattern

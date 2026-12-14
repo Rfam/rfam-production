@@ -22,6 +22,7 @@ if (!params.rfam_dev) {
 process xml_dump {  
     memory { task.attempt * 96.GB <= 256.GB ? task.attempt * 96.GB : 256.GB }
     cpus 1
+    time '24h'
     errorStrategy { task.exitStatus in 137..140 ? 'retry' : 'terminate' }
     maxRetries 2
 
@@ -82,7 +83,7 @@ process get_family_list {
     
     script:
     """
-    mysql -h ${params.db.host} -P ${params.db.port} -u ${params.db.user} -p${params.db.password} ${params.db.name} \
+    MYSQL_PWD='${params.db.password}' mysql -h ${params.db.host} -P ${params.db.port} -u ${params.db.user} ${params.db.name} \
         -N -B -e "SELECT rfam_acc FROM family ORDER BY rfam_acc" \
         > families.txt
     
@@ -100,7 +101,7 @@ process xml_dump_family {
     tag "$family_acc"
     time '2.h'
     cpus 1
-    maxForks 50  // Parallel families
+    maxForks 30  // Parallel families
     memory { task.attempt * 40.GB <= 320.GB ? task.attempt * 40.GB : 320.GB }
     errorStrategy { task.attempt <= maxRetries ? 'retry' : 'ignore' }
     maxRetries 3
@@ -127,6 +128,7 @@ process xml_dump_family {
     sleep \$((RANDOM % 10))
     
     # Process single family
+    mkdir -p ${params.text_search}/families
     python ${params.xml_dumper} --type F --acc ${family_acc} --out ${params.text_search}/families
     
     # Verify output
@@ -181,7 +183,7 @@ process get_genome_list {
     
     script:
     """
-    mysql -h ${params.db.host} -P ${params.db.port} -u ${params.db.user} -p${params.db.password} ${params.db.name} \
+    MYSQL_PWD='${params.db.password}' mysql -h ${params.db.host} -P ${params.db.port} -u ${params.db.user} ${params.db.name} \
         -N -B -e "SELECT upid FROM genome WHERE num_families > 0" \
         > genomes.txt
     
@@ -198,7 +200,7 @@ process xml_dump_full_regions_per_genome {
     tag "$genome_upid"  
     time '5.d'
     cpus 1
-    maxForks 85
+    maxForks 30
     memory { task.attempt * 200.GB <= 1900.GB ? task.attempt * 200.GB : 1900.GB }
     errorStrategy { task.attempt < maxRetries ? 'retry' : 'ignore' } 
     maxRetries 5
@@ -220,6 +222,7 @@ process xml_dump_full_regions_per_genome {
     sleep \$((RANDOM % 30))
     
     # Process one genome at a time
+    mkdir -p ${params.text_search}/full_region
     python ${params.xml_dumper} --type R --acc ${genome_upid} --out ${params.text_search}/full_region
     
     # Verify the output file exists and is not empty
@@ -243,6 +246,7 @@ process xml_dump_full_regions_per_genome {
 process xml_validate {
     memory { 120.GB * task.attempt }
     cpus 1
+    time '48h'
     errorStrategy { task.exitStatus in 137..140 ? 'retry' : 'terminate' }
     maxRetries 3
 
@@ -300,6 +304,7 @@ process check_error_logs_are_empty {
 process create_release_note {
     publishDir "${params.text_search}", mode: "copy"
     memory 4.GB
+    time '6h'
     errorStrategy 'terminate'
     
     input:

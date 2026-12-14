@@ -23,6 +23,7 @@ if (!params.s3?.s3_base_path) {
 process run_svn_to_s3 {
     memory '6 GB'
     cpus 1
+    time '24h'
     errorStrategy 'terminate'
     
     input:

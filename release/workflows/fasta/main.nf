@@ -59,6 +59,8 @@ process GENERATE_FASTA {
 
 process COMBINE_FASTA {
   publishDir "${params.release}/fasta_files", mode: "copy"
+  time '6h'
+  memory '16 GB'
 
   input:
   path(fastas)

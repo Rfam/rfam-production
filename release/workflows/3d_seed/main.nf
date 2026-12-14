@@ -5,20 +5,20 @@ process CHECK_3D_ANNOTATION {
   tuple val(acc), path(seed)
 
   output:
-  path "*.seed", optional: true
+  path "*.3d.seed", optional: true
   //path("found"), optional: true
 
-  // A family has a 3D seed if it has a GC annotation that ends in _SS, as that is
+  // A family has a 3D seed if it has a GR annotation that ends in _SS, as that is
   // how Rfam marks 3D structures.
   script:
   """
-  # extract GC annotation column 3
-  grep '^#=GC' "$seed" | awk '{ print \$3 }' > annotations
+  # extract GR annotation column 3 (e.g. 2L3J_B_SS)
+  grep '^#=GR' "$seed" | awk '{ print \$3 }' > annotations
 
   if grep -q '_SS\$' annotations ; then
     #cat $seed > found
     # keep original filename
-    cp "$seed" "${acc}.seed"
+    cp "$seed" "${acc}.3d.seed"
   fi
   """
 }

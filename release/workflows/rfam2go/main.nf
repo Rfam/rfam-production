@@ -24,7 +24,7 @@ process ADD_HEADER {
   !version date: ${params.release_info.date}
   !description: A mapping of GO terms to Rfam release ${params.release_info.version}
   !external resource: https://rfam.org/
-  !citation: Ontiveros-Palacios et al. (2025) Nucl. Acids Res. D1: D258–D267
+  !citation: Ontiveros-Palacios et al. (2025) Nucl. Acids Res. 53: D258-D267
   !contact: rfam-help@ebi.ac.uk
   !
   EOS

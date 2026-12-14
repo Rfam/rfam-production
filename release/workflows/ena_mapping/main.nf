@@ -1,4 +1,6 @@
 process BUILD {
+  publishDir "${params.release}", mode: "copy"
+
   input:
   path(query)
 
@@ -7,12 +9,12 @@ process BUILD {
 
   script:
   """
-  mysql -s \
+  export MYSQL_PWD='${params.db.password}'
+  mysql -s --quick \
     --host=${params.db.host} \
     --port=${params.db.port} \
     --user=${params.db.user} \
     --database=${params.db.name} \
-    --password=${params.db.password} \
     < ${query} > Rfam_${params.release_info.date}_rfam2embl_crossrefs.txt
   """
 }

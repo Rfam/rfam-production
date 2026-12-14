@@ -9,12 +9,12 @@ process BUILD {
 
   script:
   """
-  mysql -s \
+  export MYSQL_PWD='${params.db.password}'
+  mysql \
     --host=${params.db.host} \
     --port=${params.db.port} \
     --user=${params.db.user} \
     --database=${params.db.name} \
-    --password=${params.db.password} \
     < $query > Rfam.pdb
   gzip Rfam.pdb
   """

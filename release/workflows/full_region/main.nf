@@ -10,12 +10,12 @@ process BUILD {
   script:
   // --quick streams rows instead of buffering the whole table in client memory
   """
-  mysql -s --quick \
+  export MYSQL_PWD='${params.db.password}'
+  mysql --quick \
     --host=${params.db.host} \
     --port=${params.db.port} \
     --user=${params.db.user} \
     --database=${params.db.name} \
-    --password=${params.db.password} \
     < $query > Rfam.full_region
   gzip Rfam.full_region
   """

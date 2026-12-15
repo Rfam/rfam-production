@@ -74,9 +74,9 @@ workflow {
     GENERATE_FULL_REGION | set { full_region }
     GENERATE_RFAM2GO | set { rfam2go }
 
-    update_stockholm_s3(Channel.of(true))
+    //update_stockholm_s3(Channel.of(true))
 
-    UPLOAD_ENA_MAPPING()
+    // UPLOAD_ENA_MAPPING()
 
     //pending
     //apicuron(Channel.of('start'))

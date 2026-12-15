@@ -1,6 +1,8 @@
 nextflow.enable.dsl=2
 
 process populate_rfam_live {
+    time '48h'
+
     input:
     val _flag
     

@@ -286,9 +286,10 @@ def set_is_singificant_to_zero_multi(non_sig_seqs):
         cnx.rollback()
         cursor.close()
         RfamDB.disconnect(cnx)
+        raise
 
-        cursor.close()
-        RfamDB.disconnect(cnx)
+    cursor.close()
+    RfamDB.disconnect(cnx)
 
 
 # -------------------------------------------------------------------------

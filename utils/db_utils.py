@@ -49,7 +49,7 @@ SEQ_ACC = 1  # full region rfamseq_acc
 START = 2  # full region seq_start
 END = 3  # full region seq_end
 EVAL = 4  # full region evalue
-version = '14.0'
+version = '15.0'
 
 
 def fetch_all_rfam_accs():
@@ -949,7 +949,7 @@ def set_number_of_genomic_significant_hits(upid=None):
 
         for upid in upids:
             count_query = ("select count(fr.rfamseq_acc)\n"
-                           "from full_region fr, genseq gs\n"
+                           "from full_region fr, unique_genseq gs\n"
                            "where fr.rfamseq_acc=gs.rfamseq_acc\n"
                            "and fr.is_significant=1\n"
                            "and gs.upid=\'%s\'\n"
@@ -966,7 +966,7 @@ def set_number_of_genomic_significant_hits(upid=None):
     else:
 
         count_query = ("select count(fr.rfamseq_acc)\n"
-                       "from full_region fr, genseq gs\n"
+                       "from full_region fr, unique_genseq gs\n"
                        "where fr.rfamseq_acc=gs.rfamseq_acc\n"
                        "and fr.is_significant=1\n"
                        "and gs.upid=\'%s\'\n"

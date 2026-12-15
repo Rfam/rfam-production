@@ -78,11 +78,12 @@ workflow {
 
 //    UPLOAD_ENA_MAPPING()
 
-    //pending
+    // run outside the release
     //apicuron(Channel.of('start'))
-    prepare_rfam_live(Channel.of('start'))
-    
 
+    // Run these in order, one launch each, after all steps that write to rfam_live:
+    // 1. prepare_rfam_live, 2. stage_rfam_live, 3. text_search
+    prepare_rfam_live(Channel.of('start'))
     //stage_rfam_live(Channel.of('start'))
 
     // Dumps Rfam database XML files, validates them, checks error logs are empty, 

@@ -31,7 +31,7 @@ include { clan_competition } from './workflows/clan_competition'
 include { update_stockholm_s3 } from './workflows/update_stockholm_s3'
 
 // nice to do, not crucial - needs fixing
-// include { prepare_rfam_live } from './workflows/prepare_rfam_live'
+include { prepare_rfam_live } from './workflows/prepare_rfam_live'
 
 // missing params.ena.password, user and hostname
 include { UPLOAD_ENA_MAPPING } from './workflows/ena_mapping'
@@ -50,37 +50,37 @@ workflow {
     //GENERATE_CLANIN | set { clanin }
     //clan_competition(Channel.of('start'))
 
-    FETCH_FAMILIES | set { family_file }
-    family_file | splitText | map { it.trim() } | set { families }
+//    FETCH_FAMILIES | set { family_file }
+//    family_file | splitText | map { it.trim() } | set { families }
 
     //families | GENERATE_TREE
     //families | GENERATE_FULL_ALIGNMENTS
     //if (params.full_aln_backfill) { GENERATE_FULL_ALIGNMENTS_BACKFILL(params.full_aln_backfill) }
     // //families | GENERATE_SEED | set { seed_alignments }
     // //seed_alignments | GENERATE_CM
-    families | GENERATE_SEED
+//    families | GENERATE_SEED
 
 //    GENERATE_SEED.out.seeds | GENERATE_CM
 //    GENERATE_SEED.out.seeds | GENERATE_3D_SEED
 //    GENERATE_SEED.out.seeds | GENERATE_FASTA_FILES
-    if (params.fasta_backfill) { GENERATE_FASTA_BACKFILL(GENERATE_SEED.out.seeds, params.fasta_backfill) }
+//    if (params.fasta_backfill) { GENERATE_FASTA_BACKFILL(GENERATE_SEED.out.seeds, params.fasta_backfill) }
     // Load CM and seed into database
 //    LOAD_CM_AND_SEED(
 //      GENERATE_CM.out.cm_gzip,
 //      GENERATE_SEED.out.seed_gz
 //    )
 
-    GENERATE_PDB | set { pdb }
-    GENERATE_FULL_REGION | set { full_region }
-    GENERATE_RFAM2GO | set { rfam2go }
+//    GENERATE_PDB | set { pdb }
+//    GENERATE_FULL_REGION | set { full_region }
+//    GENERATE_RFAM2GO | set { rfam2go }
 
-    //update_stockholm_s3(Channel.of(true))
+//    update_stockholm_s3(Channel.of(true))
 
-    // UPLOAD_ENA_MAPPING()
+//    UPLOAD_ENA_MAPPING()
 
     //pending
     //apicuron(Channel.of('start'))
-    //prepare_rfam_live(Channel.of('start'))
+    prepare_rfam_live(Channel.of('start'))
     
 
     //stage_rfam_live(Channel.of('start'))

@@ -75,13 +75,13 @@ workflow prepare_rfam_live {
     
     main:
         pop_result = populate_rfam_live(start)
-        key_result = make_keywords(pop_result)
-        tax_result = update_taxonomy_websearch(key_result)
-        ver_result = update_version_table(tax_result)
-        done = update_rnacentral_descriptions(ver_result)
+//        key_result = make_keywords(pop_result)
+//        tax_result = update_taxonomy_websearch(key_result)
+//        ver_result = update_version_table(tax_result)
+//        done = update_rnacentral_descriptions(ver_result)
     
     emit:
-        done
+        pop_result
 }
 
 workflow {

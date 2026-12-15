@@ -119,7 +119,7 @@ FULL_REGION_FIELDS = """
     fr.bit_score, fr.type as alignment_type, fr.truncated, fr.rfam_acc,
     f.rfam_id, f.type as rna_type, rs.description as rfamseq_acc_description,
     rs.ncbi_id as ncbi_id, tx.species as scientific_name, tx.tax_string
-    FROM full_region fr, family f, genseq gs, rfamseq rs, taxonomy tx
+    FROM full_region fr, family f, unique_genseq gs, rfamseq rs, taxonomy tx
     WHERE fr.rfamseq_acc=gs.rfamseq_acc
     AND rs.ncbi_id=tx.ncbi_id
     AND gs.rfamseq_acc=rs.rfamseq_acc
@@ -136,7 +136,7 @@ FULL_REGION_SEEDS = """
     fr.bit_score, fr.type as alignment_type, fr.truncated, fr.rfam_acc,
     f.rfam_id, f.type as rna_type, rs.description as rfamseq_acc_description, 
     tx.species as scientific_name, rs.ncbi_id as ncbi_id, tx.tax_string
-    FROM full_region fr, family f, genseq gs, rfamseq rs, taxonomy tx
+    FROM full_region fr, family f, unique_genseq gs, rfamseq rs, taxonomy tx
     WHERE fr.rfamseq_acc=rs.rfamseq_acc
     AND gs.rfamseq_acc=rs.rfamseq_acc
     AND rs.ncbi_id=tx.ncbi_id
@@ -178,7 +178,7 @@ NCBI_IDs_QUERY = """
 # Fetch upids related to a family accession
 FAMILY_UPIDS = """
                SELECT distinct upid
-               FROM genseq gs, full_region fr
+               FROM unique_genseq gs, full_region fr
                WHERE gs.rfamseq_acc=fr.rfamseq_acc
                AND fr.rfam_acc='%s'
                AND fr.is_significant = 1
@@ -211,7 +211,7 @@ MOTIF_FAMS = """
 # GENOMES
 GENOME_FAMS = """
               SELECT distinct rfam_acc
-              FROM full_region fr, genseq gs
+              FROM full_region fr, unique_genseq gs
               WHERE fr.rfamseq_acc=gs.rfamseq_acc
               AND fr.is_significant = 1
               AND gs.upid='%s'
@@ -235,7 +235,7 @@ NUM_FAMS_MOTIF = """
 
 COUNT_FULL_REGION = """
                     SELECT count(*)
-                    FROM full_region fr, genseq gs
+                    FROM full_region fr, unique_genseq gs
                     WHERE fr.rfamseq_acc = gs.rfamseq_acc
                     AND fr.is_significant = 1
                     AND fr.type='full'

@@ -478,13 +478,28 @@ def format_full_region(entries, region, genome, chromosome, rnacentral_ids):
 
 # ----------------------------------------------------------------------------
 
-def get_chromosome_metadata():
+def get_chromosome_metadata(upid):
     """
-    Get chromosome metadata as a dictionary.
+    Get chromosome metadata for the sequences of one genome as a dictionary.
+    Reads unique_genseq (genseq holds duplicated rows) and only this genome,
+    instead of loading the whole table in every per-genome job.
     """
+    query = """
+    SELECT rfamseq_acc, chromosome_name, chromosome_type
+    FROM unique_genseq
+    WHERE upid = '%s'
+    AND chromosome_name IS NOT NULL
+    ORDER BY version
+    """
+    cnx = RfamDB.connect(db_config=DB_CONFIG)
+    cursor = cnx.cursor(dictionary=True, buffered=True)
+    cursor.execute(query % upid)
     chromosomes = {}
-    for genseq in Genseq.objects.exclude(chromosome_name__isnull=True).values():
-        chromosomes[genseq['rfamseq_acc']] = genseq
+    # ordered by version, so the latest version wins for each sequence
+    for row in result_iterator(cursor):
+        chromosomes[row['rfamseq_acc']] = row
+    cursor.close()
+    cnx.disconnect()
     return chromosomes
 
 
@@ -496,7 +511,7 @@ def get_rnacentral_mapping(upid):
     """
     query = """
     SELECT rm.rfamseq_acc, rm.seq_start, rm.seq_end, rm.rnacentral_id
-    FROM genseq gs, full_region fr, rnacentral_matches rm
+    FROM unique_genseq gs, full_region fr, rnacentral_matches rm
     WHERE
     gs.rfamseq_acc = fr.rfamseq_acc
     AND fr.rfamseq_acc = rm.rfamseq_acc
@@ -505,7 +520,7 @@ def get_rnacentral_mapping(upid):
     AND fr.is_significant = 1
     AND rm.rnacentral_id IS NOT NULL
     AND gs.upid = '%s'
-    AND gs.version='14.0'
+    AND gs.version='15.0'
     """
     cnx = RfamDB.connect(db_config=DB_CONFIG)
     cursor = cnx.cursor(dictionary=True, buffered=True)
@@ -539,7 +554,7 @@ def full_region_xml_builder(entries, upid):
     chromosomes = []
     if upid[0:2] == 'UP':
         genome = Genome.objects.select_related('ncbi').get(upid=upid)
-        chromosomes = get_chromosome_metadata()
+        chromosomes = get_chromosome_metadata(upid)
 
     rnacentral_ids = get_rnacentral_mapping(upid=upid)
     cnx = RfamDB.connect(db_config=DB_CONFIG)

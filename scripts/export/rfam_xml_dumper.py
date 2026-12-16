@@ -45,6 +45,16 @@ django.setup()
 DB_CONFIG = None
 
 
+def to_text(value):
+    """
+    Return value as unicode text for the XML tree. Under Python 2, str() raises
+    UnicodeEncodeError on database text with non-ASCII characters (e.g. accented names).
+    """
+    if isinstance(value, bytes):
+        return value.decode('utf-8')
+    return unicode(value)
+
+
 def xml4db_dumper(name_dict, name_object, entry_type, entry_acc, hfields, outdir):
     """
     Exports query results into EB-eye's XML4dbDUMP format
@@ -103,14 +113,15 @@ def xml4db_dumper(name_dict, name_object, entry_type, entry_acc, hfields, outdir
     # export xml tree - writes xml tree into a file
     filename = os.path.join(outdir, entry_acc + ".xml")
     if not os.path.exists(filename):
-        fp_out = open(filename, 'w')
-
         db_str = ET.tostring(db_xml, "utf-8")
         db_str_reformated = minidom.parseString(db_str)
 
-        fp_out.write(db_str_reformated.toprettyxml(indent='\t'))
-
-        fp_out.close()
+        # Encode as UTF-8 bytes (non-ASCII names, e.g. in RF04319, break a plain str write) and
+        # write to a temp file renamed when complete, so a failure leaves no empty file
+        tmp_filename = filename + ".tmp"
+        with open(tmp_filename, 'wb') as fp_out:
+            fp_out.write(db_str_reformated.toprettyxml(indent='\t', encoding='utf-8'))
+        os.rename(tmp_filename, filename)
     else:
         print("File already exists: ", filename)
     # xmllint(filename)
@@ -235,10 +246,10 @@ def family_xml_builder(name_dict, name_object, entries, rfam_acc=None, hfields=T
     entry = ET.SubElement(entries, "entry", id=rfam_acc)
 
     # entry name
-    ET.SubElement(entry, "name").text = str(fam_fields["name"]).replace("_", " ")
+    ET.SubElement(entry, "name").text = to_text(fam_fields["name"]).replace("_", " ")
 
     # entry description
-    ET.SubElement(entry, "description").text = str(fam_fields["description"]).replace("_", " ")
+    ET.SubElement(entry, "description").text = to_text(fam_fields["description"]).replace("_", " ")
 
     # entry dates - common to motifs and clans
     dates = ET.SubElement(entry, "dates")
@@ -708,7 +719,7 @@ def build_additional_fields(entry, fields, num_3d_structures, fam_ncbi_ids, entr
                     add_fields, "field", name="popular_species").text = str(species)
 
         for tax_string in tax_strings:
-            ET.SubElement(add_fields, "field", name="tax_string").text = str(tax_string)
+            ET.SubElement(add_fields, "field", name="tax_string").text = to_text(tax_string)
 
         # work on pseudoknots here
         if fields["has_pseudoknot"] == 1:
@@ -771,7 +782,7 @@ def build_genome_additional_fields(entry, fields):
     ET.SubElement(add_fields, "field", name="ncbi_taxid").text = str(fields["ncbi_id"])
     ET.SubElement(add_fields, "field", name="num_rfam_hits").text = str(fields["num_rfam_regions"])
     ET.SubElement(add_fields, "field", name="num_families").text = str(fields["num_families"])
-    ET.SubElement(add_fields, "field", name="scientific_name").text = str(fields["name"])  # redundant
+    ET.SubElement(add_fields, "field", name="scientific_name").text = to_text(fields["name"])  # redundant
 
     # add popular species if any
     species = str(fields["ncbi_id"])
@@ -779,13 +790,13 @@ def build_genome_additional_fields(entry, fields):
         ET.SubElement(add_fields, "field", name="popular_species").text = species
 
     if fields["common_name"] is not None:
-        ET.SubElement(add_fields, "field", name="common_name").text = str(fields["common_name"])
+        ET.SubElement(add_fields, "field", name="common_name").text = to_text(fields["common_name"])
 
     if fields["assembly_level"] is not None:
-        ET.SubElement(add_fields, "field", name="assembly_level").text = str(fields["assembly_level"])
+        ET.SubElement(add_fields, "field", name="assembly_level").text = to_text(fields["assembly_level"])
 
     if fields["assembly_name"] is not None:
-        ET.SubElement(add_fields, "field", name="assembly_name").text = str(fields["assembly_name"])
+        ET.SubElement(add_fields, "field", name="assembly_name").text = to_text(fields["assembly_name"])
 
     return add_fields
 
@@ -824,7 +835,7 @@ def build_full_region_additional_fields(entry, fields, genome, chromosomes):
     # adding entry type
     ET.SubElement(add_fields, "field", name="entry_type").text = "Sequence"
     ET.SubElement(add_fields, "field", name="rfamseq_acc").text = str(fields["rfamseq_acc"])
-    ET.SubElement(add_fields, "field", name="rfamseq_acc_description").text = str(fields["rfamseq_acc_description"])
+    ET.SubElement(add_fields, "field", name="rfamseq_acc_description").text = to_text(fields["rfamseq_acc_description"])
     ET.SubElement(add_fields, "field", name="seq_start").text = str(fields["seq_start"])
     ET.SubElement(add_fields, "field", name="seq_end").text = str(fields["seq_end"])
     ET.SubElement(add_fields, "field", name="cm_start").text = str(fields["cm_start"])

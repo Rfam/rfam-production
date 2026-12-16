@@ -1120,6 +1120,9 @@ def main(entry_type, rfam_acc, outdir, hfields=False):
         else:
             print("Error exporting %s." % rfam_acc)
 
+        # Exit non-zero so the pipeline sees the failure instead of a silently incomplete dump
+        sys.exit(1)
+
 
 # ----------------------------------------------------------------------------
 

@@ -1,8 +1,12 @@
 import os
 import sys
 import argparse
+import subprocess
 
-from subprocess import Popen, PIPE
+# EBI Search schema (http://www.ebi.ac.uk/ebisearch/XML4dbDumps.xsd), kept next to this script so
+# validation does not depend on that URL being up. Set EBI_SEARCH_XSD to use another copy or the URL.
+SCHEMA = os.environ.get("EBI_SEARCH_XSD",
+                        os.path.join(os.path.dirname(os.path.abspath(__file__)), "XML4dbDumps.xsd"))
 
 # ---------------------------------------------------------------------------------------------
 
@@ -15,12 +19,13 @@ def validate_xml_dump(xml_file):
 
     return: True upon success, False for failure
     """
-    process = Popen(["xmllint", "--schema", "http://www.ebi.ac.uk/ebisearch/XML4dbDumps.xsd", "--noout", xml_file],
-                    stdin=PIPE, stdout=PIPE, stderr=PIPE)
-    output = process.communicate()[1]
-
-    # check if output contains the keyword validates
-    if output.find("validates") == -1:
+    # Popen/communicate rather than subprocess.run so this runs under Python 2 and 3
+    process = subprocess.Popen(["xmllint", "--schema", SCHEMA, "--noout", xml_file],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    error = process.communicate()[1]
+    if process.returncode != 0:
+        # xmllint's output is bytes under Python 3 and str under Python 2
+        getattr(sys.stderr, "buffer", sys.stderr).write(error)
         return False
 
     return True
@@ -53,7 +58,7 @@ if __name__ == '__main__':
     args = parser_obj.parse_args()
 
     if os.path.isfile(args.input):
-        if validate_xml_dump(sys.argv[1]) is False:
+        if validate_xml_dump(args.input) is False:
             print (args.input)
 
     elif os.path.isdir(args.input):

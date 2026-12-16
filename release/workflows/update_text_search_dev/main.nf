@@ -3,6 +3,8 @@ params.text_search = "$params.release/text_search"
 params.xml_dumper = "$params.rfamprod/scripts/export/rfam_xml_dumper.py"
 params.validate = "$params.rfamprod/scripts/validation/xml_validator.py"
 params.empty = "$params.rfamprod/scripts/release/check_empty.sh"
+// EBI Search schema used by xml_validate (copy kept in the code repo)
+params.ebi_search_xsd = "$params.rfamprod/scripts/validation/XML4dbDumps.xsd"
 
 // Validate required parameters at startup
 if (!params.rfamprod) {
@@ -244,6 +246,7 @@ process xml_dump_full_regions_per_genome {
 
 
 process xml_validate {
+    tag "$subdir"
     memory { 120.GB * task.attempt }
     cpus 1
     time '48h'
@@ -252,29 +255,22 @@ process xml_validate {
 
     input:
     val xml_done
+    each subdir
 
     output:
-    val true
+    val subdir
 
     script:
     """ 
     #!/bin/bash
     set -euo pipefail
 
-    #python $params.validate --input $params.text_search/families --log
-    #python $params.validate --input $params.text_search/clans --log
-    #python $params.validate --input $params.text_search/motifs --log
-    #python $params.validate --input $params.text_search/genomes --log
-    #python $params.validate --input $params.text_search/full_region --log
+    export EBI_SEARCH_XSD=${params.ebi_search_xsd}
 
-    # Validate XML files with error checking
-    python ${params.validate} --input ${params.text_search}/families --log
-    python ${params.validate} --input ${params.text_search}/clans --log
-    python ${params.validate} --input ${params.text_search}/motifs --log
-    python ${params.validate} --input ${params.text_search}/genomes --log
-    python ${params.validate} --input ${params.text_search}/full_region --log
+    # One directory per task; each writes its own ${params.text_search}/${subdir}/error.log
+    python ${params.validate} --input ${params.text_search}/${subdir} --log
 
-    echo "Validation completed successfully"
+    echo "Validation of ${subdir} completed successfully"
     """
 }
 
@@ -392,8 +388,9 @@ workflow text_search {
              .collect()
 
 
-        xml_validate(all_xml_done)
-        check_error_logs_are_empty(xml_validate.out)
+        // Validate each output directory in its own parallel job
+        xml_validate(all_xml_done, ['families', 'clans', 'motifs', 'genomes', 'full_region'])
+        check_error_logs_are_empty(xml_validate.out.collect())
         create_release_note(check_error_logs_are_empty.out)
         index_data_on_dev(create_release_note.out)
 

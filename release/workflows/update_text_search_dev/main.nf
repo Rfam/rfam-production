@@ -200,10 +200,10 @@ process get_genome_list {
 
 process xml_dump_full_regions_per_genome {
     tag "$genome_upid"  
-    time '5.d'
+    time '2h'
     cpus 1
-    maxForks 30
-    memory { task.attempt * 200.GB <= 1900.GB ? task.attempt * 200.GB : 1900.GB }
+    maxForks 60
+    memory { task.attempt * 32.GB <= 1900.GB ? task.attempt * 32.GB : 1900.GB }
     errorStrategy { task.attempt < maxRetries ? 'retry' : 'ignore' } 
     maxRetries 5
     

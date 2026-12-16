@@ -61,7 +61,8 @@ REL_FIELDS = "SELECT rfam_release, rfam_release_date FROM version"
 
 # FETCHING
 
-CLAN_ACC = "SELECT clan_acc FROM clan"
+# Only clans with member families: an empty clan (e.g. CL00134) has no fields to export
+CLAN_ACC = "SELECT DISTINCT clan_acc FROM clan_membership ORDER BY clan_acc"
 
 MOTIF_ACC = "SELECT motif_acc FROM motif"
 

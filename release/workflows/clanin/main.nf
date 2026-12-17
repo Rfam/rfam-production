@@ -1,4 +1,6 @@
 process BUILD {
+  publishDir "${params.release}", mode: "copy"
+
   input:
   path(query)
 

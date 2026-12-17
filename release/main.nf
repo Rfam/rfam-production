@@ -92,6 +92,10 @@ workflow {
 }
 
 
+// Deprecated, kept for reference only: the publish/output blocks below are not needed.
+// Each process publishes its own output to ${params.release} (set in local.config) with
+// publishDir, so the release folder holds all pipeline outputs. At release time, copy
+// them from there to the FTP, together with the manually prepared files.
   //publish:
     // Files published to 'ftp' can be copied directly to the final location as they are already complete
    // GENERATE_SEED.out.seed_gz >> 'ftp'
